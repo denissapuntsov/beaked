@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -45,9 +46,16 @@ public class PlayerIdleState : GameState, PlayerInputActions.IPlayerActions
 
     public void OnWalk(InputAction.CallbackContext context)
     {
-        _data.walkInput = context.ReadValue<Vector2>();
-        var walkInput = new Vector2(Mathf.Ceil(_data.walkInput.x), Mathf.Ceil(_data.walkInput.y));
-        if (Mathf.Abs(walkInput.x) < 0.8f && Mathf.Abs(walkInput.y) < 0.8f)
+        _data.walkInput = context.ReadValue<Vector2>() switch
+        {
+            { x: > -1f and < 0f, y: > -1f and < 0f } => new Vector2(-1, 0),
+            { x: > -1f and < 0f, y: < 1f and > 0f } => new Vector2(0, 1),
+            { x: > 0f and < 1f, y: > 0f and < 1f } => new Vector2(1, 0),
+            { x: > 0f and < 1f, y: > -1f and < 0f} => new Vector2(0, -1),
+            _ => context.ReadValue<Vector2>()
+        };
+
+        if (_data.walkInput == Vector2.zero)
         {
             return;
         }

@@ -35,7 +35,23 @@ public class PlayerWalkState : GameState
 
     private void OnWalk(InputAction.CallbackContext context)
     {
-        _data.walkInput = context.ReadValue<Vector2>();
+        /*_data.walkInput = context.ReadValue<Vector2>() switch
+        {
+            { x: > 0.7f, y: > 0.7f } => new Vector2(1, 0),
+            { x: < -0.7f, y: < -0.7f } => new Vector2(-1, 0),
+            {x : < -0.7f, y: > 0.7f } => new Vector2(0, 1),
+            {x : > 0.7f, y: < -0.7f } => new Vector2(0, -1),
+            _ => Vector2.zero
+        };*/
+        
+        _data.walkInput = context.ReadValue<Vector2>() switch
+        {
+            { x: > -1f and < 0f, y: > -1f and < 0f } => new Vector2(-1, 0),
+            { x: > -1f and < 0f, y: < 1f and > 0f } => new Vector2(0, 1),
+            { x: > 0f and < 1f, y: > 0f and < 1f } => new Vector2(1, 0),
+            { x: > 0f and < 1f, y: > -1f and < 0f} => new Vector2(0, -1),
+            _ => context.ReadValue<Vector2>()
+        };
     }
     
     private void TryCellAtInput(Vector2 input)
@@ -49,7 +65,6 @@ public class PlayerWalkState : GameState
         foreach (float f in new List<float> { 0, 0.5f, -0.5f })
         {
             var nextCell = _controller.TryGetCellAtLocation(nextCellCoordinates + _data.CurrentCell.GridPosition + new Vector3(0, f, 0));
-            //TileGrid.instance.GetCellAt(nextTileCoordinates + _data.CurrentCell.gridPosition + new Vector3(0, f, 0), out var nextCell);
             if (nextCell is not { IsAccessible: true, IsSolid: true }) continue;
             MoveTo(nextCell);
             return;
@@ -66,7 +81,6 @@ public class PlayerWalkState : GameState
         _data.AnimationState = PlayerAnimationState.Moving;
         _move?.Kill();
         
-        //_controller.RemoveElement(_data.gridElement);
         cell.IsAccessible = false;
         _controller.BounceCell(_data.CurrentCell);
         
@@ -80,7 +94,6 @@ public class PlayerWalkState : GameState
                 _controller.AddElement(_data.gridElement);
                 _data.CurrentCell.IsAccessible = true;
                 
-                //_controller.AddElement(_data.gridElement);
                 _data.CurrentCell = cell;
                 var walkInput = new Vector2(Mathf.Ceil(_data.walkInput.x), Mathf.Ceil(_data.walkInput.y));
                 if (walkInput == Vector2.zero)
